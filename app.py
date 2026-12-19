@@ -15,93 +15,331 @@ from agents.hr_policy_rag import ask_hr_policy, chunk_text, embed_texts
 from services.voice_interviewer import evaluate_voice_answer, text_to_speech_mp3
 
 st.set_page_config(
-    page_title="Autonomous HR & Recruitment Agent",
-    page_icon="💼",
+    page_title="HR Agent Workspace",
+    page_icon="✦",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
-st.markdown("""
-<style>
-    .block-container {
-        padding-top: 1.5rem;
-        padding-bottom: 2.5rem;
-        max-width: 1220px;
-    }
-    .hero-box {
-        padding: 1.4rem 1.75rem;
-        border-radius: 16px;
-        border: 1px solid #DDD6FE;
-        background: linear-gradient(120deg, #1E1B4B 0%, #4C1D95 58%, #7C3AED 100%);
-        color: #F5F3FF;
-        box-shadow: 0 10px 25px -12px rgba(91, 33, 182, 0.45);
-        margin-bottom: 1.15rem;
-    }
-    .hero-title {
-        font-size: 1.8rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        margin: 0;
-        line-height: 1.2;
-        color: #FFFFFF;
-    }
-    .hero-sub {
-        font-size: 0.96rem;
-        color: #EDE9FE;
-        margin-top: 0.4rem;
-    }
-    div[data-testid="stMetric"] {
-        background-color: #FFFFFF;
-        border: 1px solid #DDD6FE;
-        border-top: 3px solid #7C3AED;
-        border-radius: 12px;
-        padding: 0.85rem 1rem;
-        box-shadow: 0 2px 8px rgba(109, 40, 217, 0.06);
-    }
-    .stButton > button[kind="primary"] {
-        background-color: #7C3AED;
-        border: none;
-        border-radius: 10px;
-        font-weight: 600;
-    }
-    .stButton > button[kind="primary"]:hover {
-        background-color: #6D28D9;
-    }
-    button[data-baseweb="tab"][aria-selected="true"] {
-        color: #7C3AED !important;
-    }
-</style>
-""", unsafe_allow_html=True)
-
-st.markdown("""
-<div class="hero-box">
-    <div class="hero-title">Autonomous HR &amp; Recruitment Agent</div>
-    <div class="hero-sub">Candidate Ranking • HR Policy RAG • Conversational Voice Interview • Final Scorecard</div>
-</div>
-""", unsafe_allow_html=True)
-
-ui_language = st.selectbox(
-    "Select Language / Zuban Chunein",
-    ["English", "Urdu", "Roman Urdu"],
-    key="global_language",
+st.markdown(
+    """
+    <style>
+        .stApp {
+            background-color: #131314;
+            color: #e3e3e3;
+        }
+        [data-testid="stSidebar"] {
+            background-color: #1e1f20;
+            border-right: 1px solid #2d2f31;
+        }
+        [data-testid="stSidebar"] .stButton > button {
+            width: 100%;
+            justify-content: flex-start;
+            background: transparent;
+            color: #c4c7c5;
+            border: none;
+            border-radius: 999px;
+            padding: 0.55rem 0.9rem;
+            font-weight: 500;
+            text-align: left;
+        }
+        [data-testid="stSidebar"] .stButton > button:hover {
+            background-color: #282a2c;
+            color: #ffffff;
+        }
+        .block-container {
+            max-width: 860px;
+            padding-top: 2rem;
+            padding-bottom: 4rem;
+        }
+        .gemini-card {
+            background-color: #1e1f20;
+            border: 1px solid #2d2f31;
+            border-radius: 20px;
+            padding: 1.25rem 1.4rem;
+            margin-bottom: 1rem;
+        }
+        .gemini-title {
+            font-size: 1.65rem;
+            font-weight: 500;
+            color: #f2f2f2;
+            margin-bottom: 0.25rem;
+        }
+        .gemini-sub {
+            color: #9aa0a6;
+            font-size: 0.92rem;
+            margin-bottom: 1.2rem;
+        }
+        div[data-testid="stTextInput"] input,
+        div[data-testid="stTextArea"] textarea,
+        div[data-testid="stSelectbox"] > div > div {
+            background-color: #1e1f20 !important;
+            border: 1px solid #333537 !important;
+            border-radius: 14px !important;
+            color: #e3e3e3 !important;
+        }
+        .stTabs [data-baseweb="tab-list"] {
+            gap: 6px;
+            border-bottom: 1px solid #2d2f31;
+        }
+        .stTabs [data-baseweb="tab"] {
+            background: transparent;
+            color: #9aa0a6;
+            border-radius: 999px;
+            padding: 0.45rem 0.95rem;
+        }
+        .stTabs [aria-selected="true"] {
+            background-color: #282a2c !important;
+            color: #e8eaed !important;
+        }
+        #MainMenu, footer, header {visibility: hidden;}
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
-def get_tts_lang(selected_lang: str) -> str:
-    if selected_lang == "Urdu":
-        return "ur"
-    return "en"
 
-def apply_language_instruction(base_prompt: str, selected_lang: str) -> str:
-    if selected_lang == "Urdu":
-        return f"{base_prompt}\nRespond clearly in natural Urdu script (اردو)."
-    if selected_lang == "Roman Urdu":
-        return f"{base_prompt}\nRespond clearly in natural Roman Urdu (English alphabets)."
-    return f"{base_prompt}\nRespond clearly in English."
+def apply_language_instruction(prompt: str, language: str | None = None) -> str:
+    """Prepend a clear language instruction for Gemini agent calls."""
+    lang = (language or st.session_state.get("global_language") or "English").strip()
+    if lang == "Urdu":
+        instruction = "Respond clearly in natural Urdu script."
+    elif lang == "Roman Urdu":
+        instruction = "Respond clearly in natural Roman Urdu."
+    else:
+        instruction = "Respond clearly in English."
+    return f"{instruction}\n\n{prompt}"
+
+
+def _read_uploaded_file_text(uploaded_file) -> str:
+    suffix = Path(uploaded_file.name).suffix.lower() or ".txt"
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+        tmp.write(uploaded_file.getvalue())
+        tmp_path = tmp.name
+    try:
+        return extract_resume_text(tmp_path)
+    finally:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+
+
+if "active_nav" not in st.session_state:
+    st.session_state.active_nav = "New chat"
+if "screening_results" not in st.session_state:
+    st.session_state.screening_results = []
+if "policy_chunks" not in st.session_state:
+    st.session_state.policy_chunks = []
+if "policy_embeddings" not in st.session_state:
+    st.session_state.policy_embeddings = []
+
+with st.sidebar:
+    st.markdown("### ✦ HR Studio")
+    nav_items = [
+        ("New chat", "New screening"),
+        ("Library", "Candidate library"),
+        ("Images", "Scorecards"),
+        ("Scheduled", "Scheduled runs"),
+        ("Customize", "Brand & rules"),
+        ("More", "More tools"),
+        ("New notebook", "Policy notebook"),
+    ]
+    for key, label in nav_items:
+        if st.button(label, key=f"nav_{key}"):
+            st.session_state.active_nav = key
+
+    st.divider()
+    ui_language = st.selectbox(
+        "Language",
+        ["English", "Urdu", "Roman Urdu"],
+        key="global_language",
+    )
+
+st.markdown('<div class="gemini-title">Autonomous HR Workspace</div>', unsafe_allow_html=True)
+st.markdown(
+    f'<div class="gemini-sub">Mode: {st.session_state.active_nav} · Clean client demo view</div>',
+    unsafe_allow_html=True,
+)
+
+if st.session_state.active_nav == "Library":
+    st.markdown('<div class="gemini-card">', unsafe_allow_html=True)
+    st.subheader("Candidate Library")
+    if st.session_state.screening_results:
+        st.dataframe(pd.DataFrame(st.session_state.screening_results), use_container_width=True)
+    else:
+        st.info("Screening run karne ke baad candidates yahan save honge.")
+    st.markdown("</div>", unsafe_allow_html=True)
+elif st.session_state.active_nav == "Images":
+    st.markdown('<div class="gemini-card">', unsafe_allow_html=True)
+    st.subheader("Scorecards")
+    st.caption("Latest shortlisted candidates and interview summaries.")
+    if st.session_state.screening_results:
+        for row in st.session_state.screening_results:
+            st.write(f"**{row.get('Candidate', 'Candidate')}** — Score: {row.get('Score', 'N/A')}")
+    else:
+        st.info("Abhi koi scorecard available nahi hai.")
+    st.markdown("</div>", unsafe_allow_html=True)
+elif st.session_state.active_nav in {"Scheduled", "Customize", "More", "New notebook"}:
+    st.markdown('<div class="gemini-card">', unsafe_allow_html=True)
+    st.subheader(st.session_state.active_nav)
+    st.caption("Demo workspace panel — ready for client customization.")
+    st.markdown("</div>", unsafe_allow_html=True)
 
 tab1, tab2, tab3 = st.tabs([
-    "Candidate Screening & Ranking",
+    "Candidate Screening",
     "HR Policy Q&A",
-    "Live Voice Interview",
+    "Voice Interview",
 ])
+
+with tab1:
+    st.markdown('<div class="gemini-card">', unsafe_allow_html=True)
+    col1, col2 = st.columns([1.2, 1])
+    with col1:
+        job_title = st.text_input("Job Title", value="Junior Python Backend Developer")
+        passing_score = st.slider("Shortlist Passing Score", 0, 100, 70)
+    with col2:
+        uploaded_resumes = st.file_uploader(
+            "Upload Resumes",
+            type=["pdf", "docx", "txt"],
+            accept_multiple_files=True,
+        )
+    job_desc = st.text_area(
+        "Job Description",
+        value="Requirements: Python, FastAPI or Flask, REST APIs, SQL, Git.",
+        height=110,
+    )
+    run_screen = st.button("Run Screening", type="primary")
+    st.markdown("</div>", unsafe_allow_html=True)
+
+    if run_screen:
+        if not uploaded_resumes:
+            st.warning("Kam az kam aik resume upload karein.")
+        else:
+            results = []
+            for file in uploaded_resumes:
+                resume_text = _read_uploaded_file_text(file)
+                prompt_jd = apply_language_instruction(
+                    f"Job Title: {job_title}\nJob Description:\n{job_desc}",
+                    ui_language,
+                )
+                scoring = score_resume(resume_text=resume_text, job_description=prompt_jd)
+                score_val = getattr(scoring, "score", 0) if not isinstance(scoring, dict) else scoring.get("score", 0)
+                summary_val = getattr(scoring, "summary", "") if not isinstance(scoring, dict) else scoring.get("summary", "")
+                status = "Shortlisted" if score_val >= passing_score else "Review"
+
+                questions = generate_interview_questions(
+                    resume_text=resume_text,
+                    job_description=apply_language_instruction(job_desc, ui_language),
+                )
+                email_draft = draft_candidate_email(
+                    candidate_name=file.name,
+                    job_title=job_title,
+                    status=status,
+                    language=ui_language,
+                )
+                results.append({
+                    "Candidate": file.name,
+                    "Score": score_val,
+                    "Status": status,
+                    "Summary": summary_val,
+                    "Questions": questions,
+                    "Email": email_draft,
+                })
+
+            st.session_state.screening_results = results
+            df_view = pd.DataFrame([
+                {k: v for k, v in r.items() if k not in {"Questions", "Email"}}
+                for r in results
+            ])
+            st.dataframe(df_view, use_container_width=True)
+
+            for r in results:
+                with st.expander(f"{r['Candidate']} — {r['Score']}/100 ({r['Status']})"):
+                    st.write(r["Summary"])
+                    st.markdown("**Interview Questions**")
+                    st.write(r["Questions"])
+                    st.markdown("**Drafted Email**")
+                    st.code(str(r["Email"]))
+
+with tab2:
+    st.markdown('<div class="gemini-card">', unsafe_allow_html=True)
+    policy_file = st.file_uploader("Upload HR Policy", type=["pdf", "docx", "txt"], key="policy_up")
+    if policy_file is not None and st.button("Index Policy Document"):
+        policy_text = _read_uploaded_file_text(policy_file)
+        chunks = chunk_text(policy_text)
+        embeddings = embed_texts(chunks)
+        st.session_state.policy_chunks = chunks
+        st.session_state.policy_embeddings = embeddings
+        st.success(f"Indexed {len(chunks)} policy chunks.")
+
+    policy_q = st.text_input("Ask a policy question")
+    if st.button("Ask Policy Agent") and policy_q.strip():
+        query_with_lang = apply_language_instruction(policy_q, ui_language)
+        answer = ask_hr_policy(
+            question=query_with_lang,
+            chunks=st.session_state.policy_chunks,
+            embeddings=st.session_state.policy_embeddings,
+        )
+        st.markdown(answer)
+    st.markdown("</div>", unsafe_allow_html=True)
+
+with tab3:
+    st.markdown('<div class="gemini-card">', unsafe_allow_html=True)
+    cand_name = st.text_input("Candidate Name", placeholder="e.g. Ali Raza")
+    interview_q = st.text_area(
+        "Interview Question",
+        value="Explain how you design a REST API in FastAPI with database transactions.",
+    )
+    if st.button("Generate Voice Question (MP3)"):
+        spoken_q = apply_language_instruction(interview_q, ui_language)
+        mp3_bytes = text_to_speech_mp3(spoken_q)
+        if isinstance(mp3_bytes, (bytes, bytearray)):
+            st.audio(io.BytesIO(mp3_bytes), format="audio/mp3")
+        else:
+            st.audio(mp3_bytes, format="audio/mp3")
+
+    cand_answer = st.text_area("Candidate Answer Transcript")
+    if st.button("Evaluate Answer") and cand_answer.strip():
+        eval_prompt = apply_language_instruction(cand_answer, ui_language)
+        evaluation = evaluate_voice_answer(
+            question=interview_q,
+            answer=eval_prompt,
+            candidate_name=cand_name or "Candidate",
+        )
+        st.write(evaluation)
+    st.markdown("</div>", unsafe_allow_html=True)
+
+with tab1:
+    st.markdown('<div class="gemini-card">', unsafe_allow_html=True)
+    col1, col2 = st.columns([1.2, 1])
+    with col1:
+        job_title = st.text_input("Job Title", value="Junior Python Backend Developer")
+        passing_score = st.slider("Shortlist Passing Score", 0, 100, 70)
+    with col2:
+        uploaded_resumes = st.file_uploader(
+            "Upload Resumes",
+            type=["pdf", "docx", "txt"],
+            accept_multiple_files=True,
+        )
+    job_desc = st.text_area(
+        "Job Description",
+        value="Requirements: Python, FastAPI or Flask, REST APIs, SQL, Git.",
+        height=110,
+    )
+    run_screen = st.button("Run Screening", type="primary")
+    st.markdown("</div>", unsafe_allow_html=True)
+
+with tab2:
+    st.markdown('<div class="gemini-card">', unsafe_allow_html=True)
+    policy_file = st.file_uploader("Upload HR Policy", type=["pdf", "docx", "txt"], key="policy_up")
+    policy_q = st.text_input("Ask a policy question")
+    st.markdown("</div>", unsafe_allow_html=True)
+
+with tab3:
+    st.markdown('<div class="gemini-card">', unsafe_allow_html=True)
+    cand_name = st.text_input("Candidate Name", placeholder="e.g. Ali Raza")
+    st.caption("Voice interview & evaluation controls appear here.")
+    st.markdown("</div>", unsafe_allow_html=True)
+    
 
 with tab1:
     col1, col2 = st.columns(2)
