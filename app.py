@@ -226,21 +226,28 @@ tab1, tab2, tab3 = st.tabs([
 with tab1:
     col1, col2 = st.columns([1.2, 1])
     with col1:
-        job_title = st.text_input("Job Title", value="Junior Python Backend Developer")
-        passing_score = st.slider("Shortlist Passing Score", 0, 100, 70)
+        job_title = st.text_input(
+            "Job Title",
+            value="Junior Python Backend Developer",
+            key="screening_job_title",
+        )
+        passing_score = st.slider(
+            "Shortlist Passing Score", 0, 100, 70, key="screening_passing_score"
+        )
     with col2:
         uploaded_resumes = st.file_uploader(
             "Upload Resumes",
             type=["pdf", "docx", "txt"],
             accept_multiple_files=True,
+            key="screening_resumes",
         )
     job_desc = st.text_area(
         "Job Description",
         value="Requirements: Python, FastAPI or Flask, REST APIs, SQL, Git.",
         height=110,
+        key="screening_job_desc",
     )
-    run_screen = st.button("Run Screening", type="primary")
-
+    run_screen = st.button("Run Screening", type="primary", key="btn_run_screening")
     if run_screen:
         if not uploaded_resumes:
             st.warning("Kam az kam aik resume upload karein.")
@@ -338,8 +345,11 @@ with tab3:
 with tab1:
     col1, col2 = st.columns([1.2, 1])
     with col1:
-        job_title = st.text_input("Job Title", value="Junior Python Backend Developer")
-        passing_score = st.slider("Shortlist Passing Score", 0, 100, 70)
+        job_title = st.text_input(
+    "Job Title",
+    value="Junior Python Backend Developer",
+    key="screening_job_title",
+)
     with col2:
         uploaded_resumes = st.file_uploader(
             "Upload Resumes",
