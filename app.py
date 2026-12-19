@@ -28,21 +28,21 @@ st.markdown(
         [data-testid="stAppViewContainer"],
         [data-testid="stHeader"],
         .main {
-            background-color: #ffffff !important;
-            color: #111111 !important;
+            background-color: #F8FAFC !important;
+            color: #0F172A !important;
         }
         [data-testid="stSidebar"] {
-            background-color: #f8f9fa !important;
-            border-right: 1px solid #e0e3e7 !important;
+            background-color: #FFFFFF !important;
+            border-right: 1px solid #E2E8F0 !important;
         }
         [data-testid="stSidebar"] * {
-            color: #111111 !important;
+            color: #0F172A !important;
         }
         [data-testid="stSidebar"] .stButton > button {
             width: 100%;
             justify-content: flex-start;
             background: transparent !important;
-            color: #202124 !important;
+            color: #334155 !important;
             border: none !important;
             border-radius: 999px;
             padding: 0.55rem 0.9rem;
@@ -50,8 +50,8 @@ st.markdown(
             text-align: left;
         }
         [data-testid="stSidebar"] .stButton > button:hover {
-            background-color: #e8eaed !important;
-            color: #000000 !important;
+            background-color: #EFF6FF !important;
+            color: #1D4ED8 !important;
         }
         .block-container {
             max-width: 860px;
@@ -59,57 +59,77 @@ st.markdown(
             padding-bottom: 4rem;
         }
         .gemini-title {
-            font-size: 1.65rem;
-            font-weight: 600;
-            color: #111111 !important;
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #0F172A !important;
+            letter-spacing: -0.02em;
             margin-bottom: 0.25rem;
         }
         .gemini-sub {
-            color: #4b5563 !important;
+            color: #475569 !important;
             font-size: 0.92rem;
             margin-bottom: 1.2rem;
         }
         label, p, span, .stMarkdown, [data-testid="stWidgetLabel"] p {
-            color: #111111 !important;
+            color: #0F172A !important;
         }
         div[data-testid="stTextInput"] input,
         div[data-testid="stTextArea"] textarea,
         div[data-testid="stSelectbox"] > div > div {
-            background-color: #ffffff !important;
-            border: 1px solid #d1d5db !important;
+            background-color: #FFFFFF !important;
+            border: 1px solid #CBD5E1 !important;
             border-radius: 14px !important;
-            color: #111111 !important;
+            color: #0F172A !important;
+        }
+        div[data-testid="stTextInput"] input:focus,
+        div[data-testid="stTextArea"] textarea:focus {
+            border-color: #1D4ED8 !important;
+            box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14) !important;
         }
         [data-testid="stFileUploaderDropzone"] {
-            background-color: #f8f9fa !important;
-            border: 1px dashed #cbd5e1 !important;
+            background-color: #FFFFFF !important;
+            border: 1.5px dashed #93C5FD !important;
             border-radius: 14px !important;
-            color: #111111 !important;
+            color: #0F172A !important;
         }
         [data-testid="stFileUploaderDropzone"] button {
-            background-color: #ffffff !important;
-            color: #111111 !important;
-            border: 1px solid #cbd5e1 !important;
+            background-color: #EFF6FF !important;
+            color: #1D4ED8 !important;
+            border: 1px solid #BFDBFE !important;
+            border-radius: 999px !important;
         }
         .stTabs [data-baseweb="tab-list"] {
             gap: 6px;
-            border-bottom: 1px solid #e5e7eb !important;
+            border-bottom: 1px solid #E2E8F0 !important;
         }
         .stTabs [data-baseweb="tab"] {
             background: transparent !important;
-            color: #4b5563 !important;
+            color: #475569 !important;
             border-radius: 999px;
             padding: 0.45rem 0.95rem;
+            font-weight: 500;
         }
         .stTabs [aria-selected="true"] {
-            background-color: #e8eaed !important;
-            color: #111111 !important;
+            background-color: #DBEAFE !important;
+            color: #1D4ED8 !important;
         }
         .stButton > button[kind="primary"] {
-            background-color: #111111 !important;
-            color: #ffffff !important;
-            border: 1px solid #111111 !important;
+            background-color: #1D4ED8 !important;
+            color: #FFFFFF !important;
+            border: 1px solid #1D4ED8 !important;
             border-radius: 999px !important;
+            font-weight: 600;
+        }
+        .stButton > button[kind="primary"]:hover {
+            background-color: #1E40AF !important;
+            border-color: #1E40AF !important;
+        }
+        [data-testid="stSlider"] [role="slider"] {
+            background-color: #1D4ED8 !important;
+        }
+        [data-testid="stSlider"] [data-testid="stTickBarMin"],
+        [data-testid="stSlider"] [data-testid="stTickBarMax"] {
+            color: #475569 !important;
         }
         #MainMenu, footer, header {visibility: hidden;}
     </style>
@@ -175,7 +195,7 @@ with st.sidebar:
 
 st.markdown('<div class="gemini-title">Autonomous HR Workspace</div>', unsafe_allow_html=True)
 st.markdown(
-    f'<div class="gemini-sub">Mode: {st.session_state.active_nav} · Clean client demo view</div>',
+    f'<div class="gemini-sub">Mode: {st.session_state.active_nav} · Enterprise client demo</div>',
     unsafe_allow_html=True,
 )
 
@@ -203,6 +223,118 @@ tab1, tab2, tab3 = st.tabs([
     "Voice Interview",
 ])
 
+with tab1:
+    col1, col2 = st.columns([1.2, 1])
+    with col1:
+        job_title = st.text_input("Job Title", value="Junior Python Backend Developer")
+        passing_score = st.slider("Shortlist Passing Score", 0, 100, 70)
+    with col2:
+        uploaded_resumes = st.file_uploader(
+            "Upload Resumes",
+            type=["pdf", "docx", "txt"],
+            accept_multiple_files=True,
+        )
+    job_desc = st.text_area(
+        "Job Description",
+        value="Requirements: Python, FastAPI or Flask, REST APIs, SQL, Git.",
+        height=110,
+    )
+    run_screen = st.button("Run Screening", type="primary")
+
+    if run_screen:
+        if not uploaded_resumes:
+            st.warning("Kam az kam aik resume upload karein.")
+        else:
+            results = []
+            for file in uploaded_resumes:
+                resume_text = _read_uploaded_file_text(file)
+                prompt_jd = apply_language_instruction(
+                    f"Job Title: {job_title}\nJob Description:\n{job_desc}",
+                    ui_language,
+                )
+                scoring = score_resume(resume_text=resume_text, job_description=prompt_jd)
+                score_val = getattr(scoring, "score", 0) if not isinstance(scoring, dict) else scoring.get("score", 0)
+                summary_val = getattr(scoring, "summary", "") if not isinstance(scoring, dict) else scoring.get("summary", "")
+                status = "Shortlisted" if score_val >= passing_score else "Review"
+
+                questions = generate_interview_questions(
+                    resume_text=resume_text,
+                    job_description=apply_language_instruction(job_desc, ui_language),
+                )
+                email_draft = draft_candidate_email(
+                    candidate_name=file.name,
+                    job_title=job_title,
+                    status=status,
+                    language=ui_language,
+                )
+                results.append({
+                    "Candidate": file.name,
+                    "Score": score_val,
+                    "Status": status,
+                    "Summary": summary_val,
+                    "Questions": questions,
+                    "Email": email_draft,
+                })
+
+            st.session_state.screening_results = results
+            df_view = pd.DataFrame([
+                {k: v for k, v in r.items() if k not in {"Questions", "Email"}}
+                for r in results
+            ])
+            st.dataframe(df_view, use_container_width=True)
+
+            for r in results:
+                with st.expander(f"{r['Candidate']} — {r['Score']}/100 ({r['Status']})"):
+                    st.write(r["Summary"])
+                    st.markdown("**Interview Questions**")
+                    st.write(r["Questions"])
+                    st.markdown("**Drafted Email**")
+                    st.code(str(r["Email"]))
+
+with tab2:
+    policy_file = st.file_uploader("Upload HR Policy", type=["pdf", "docx", "txt"], key="policy_up")
+    if policy_file is not None and st.button("Index Policy Document"):
+        policy_text = _read_uploaded_file_text(policy_file)
+        chunks = chunk_text(policy_text)
+        embeddings = embed_texts(chunks)
+        st.session_state.policy_chunks = chunks
+        st.session_state.policy_embeddings = embeddings
+        st.success(f"Indexed {len(chunks)} policy chunks.")
+
+    policy_q = st.text_input("Ask a policy question")
+    if st.button("Ask Policy Agent") and policy_q.strip():
+        query_with_lang = apply_language_instruction(policy_q, ui_language)
+        answer = ask_hr_policy(
+            question=query_with_lang,
+            chunks=st.session_state.policy_chunks,
+            embeddings=st.session_state.policy_embeddings,
+        )
+        st.markdown(answer)
+
+with tab3:
+    cand_name = st.text_input("Candidate Name", placeholder="e.g. Ali Raza")
+    interview_q = st.text_area(
+        "Interview Question",
+        value="Explain how you design a REST API in FastAPI with database transactions.",
+    )
+    if st.button("Generate Voice Question (MP3)"):
+        spoken_q = apply_language_instruction(interview_q, ui_language)
+        mp3_bytes = text_to_speech_mp3(spoken_q)
+        if isinstance(mp3_bytes, (bytes, bytearray)):
+            st.audio(io.BytesIO(mp3_bytes), format="audio/mp3")
+        else:
+            st.audio(mp3_bytes, format="audio/mp3")
+
+    cand_answer = st.text_area("Candidate Answer Transcript")
+    if st.button("Evaluate Answer") and cand_answer.strip():
+        eval_prompt = apply_language_instruction(cand_answer, ui_language)
+        evaluation = evaluate_voice_answer(
+            question=interview_q,
+            answer=eval_prompt,
+            candidate_name=cand_name or "Candidate",
+        )
+        st.write(evaluation)
+        
 with tab1:
     col1, col2 = st.columns([1.2, 1])
     with col1:
