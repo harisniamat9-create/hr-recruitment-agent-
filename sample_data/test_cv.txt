@@ -1,0 +1,4 @@
+Sara Ahmed
+Backend Python Developer with 2 years of experience building REST APIs using FastAPI and Django.
+Strong skills in PostgreSQL, SQL, Git, and Docker.
+Deployed microservices on AWS EC2 and S3.
